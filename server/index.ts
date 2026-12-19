@@ -18,6 +18,8 @@ import mongoose from 'mongoose';
 import express from 'express';
 import passport from 'passport';
 import cors from 'cors';
+import helmet from 'helmet';
+import { apiLimiter, authLimiter, expensiveLimiter } from './utils/rateLimits';
 import authRoutes from './auth/routes';
 import uploadRoutes from './routes/uploadRoutes';
 import graphRoutes from './routes/graphRoutes';
@@ -40,6 +42,11 @@ const parsedPort = rawPort ? parseInt(rawPort, 10) : 4000;
 const port = Number.isNaN(parsedPort) ? 4000 : parsedPort;
 const corsOriginConfig = process.env.CORS_ORIGINS || process.env.CLIENT_URL || 'http://localhost:5173';
 const corsOrigins = corsOriginConfig.split(',').map((origin) => origin.trim()).filter(Boolean);
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret && isProduction) {
+    // A known fallback secret would let anyone forge session cookies.
+    throw new Error('SESSION_SECRET must be set when NODE_ENV=production');
+}
 const sessionStore = process.env.MONGO_URI
     ? MongoStore.create({
         mongoUrl: process.env.MONGO_URI,
@@ -89,9 +96,21 @@ app.use(express.json());
 // Express must trust the proxy so secure cookies are accepted/set correctly.
 app.set('trust proxy', 1);
 
+// Security headers. CSP is off because this server only returns JSON, SSE and PDFs
+// (a restrictive CSP can stop browsers from rendering the PDF viewer).
+app.use(helmet({ contentSecurityPolicy: false }));
+
+// Rate limiting (needs trust proxy above so the client IP is read correctly).
+app.use(apiLimiter);
+app.use('/auth/login', authLimiter);
+app.use('/auth/signup', authLimiter);
+app.use('/upload/process-pdf', expensiveLimiter);
+app.use('/api/generate-conversation-response', expensiveLimiter);
+app.use('/api/practice-exams', (req, res, next) => (req.method === 'POST' ? expensiveLimiter(req, res, next) : next()));
+
 // Session middleware (before passport middleware)
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'your-secret-key',
+    secret: sessionSecret || 'dev-only-insecure-session-secret',
     resave: false,
     saveUninitialized: false,
     proxy: true,

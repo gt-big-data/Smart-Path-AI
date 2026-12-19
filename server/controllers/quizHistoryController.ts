@@ -128,16 +128,20 @@ export const getAllQuizHistories = async (req: Request, res: Response, next: Nex
 
   try {
     const { limit = 50, offset = 0 } = req.query;
-    
-    const quizHistories = await QuizHistory.find()
+    const pageSize = Math.min(Math.max(Number(limit) || 50, 1), 200);
+    const skip = Math.max(Number(offset) || 0, 0);
+    // There is no admin role, so this only ever returns the caller's own records.
+    const owner = { userID: String(typeof userId === 'object' ? userId._id : userId) };
+
+    const quizHistories = await QuizHistory.find(owner)
       .sort({ createdAt: -1 })
-      .limit(Number(limit))
-      .skip(Number(offset))
+      .limit(pageSize)
+      .skip(skip)
       .exec();
 
-    const totalCount = await QuizHistory.countDocuments();
+    const totalCount = await QuizHistory.countDocuments(owner);
 
-    console.log(`[Quiz History] Retrieved ${quizHistories.length} quiz histories (admin view)`);
+    console.log(`[Quiz History] Retrieved ${quizHistories.length} quiz histories`);
     
     res.status(200).json({
       message: 'All quiz histories retrieved successfully',
