@@ -1,7 +1,7 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, Types, model, Document } from 'mongoose';
 
 interface IConceptProgress extends Document {
-  user: Schema.Types.ObjectId;
+  user: Types.ObjectId;
   chatId?: string;
   conceptId: string;
   confidenceScore: number;
