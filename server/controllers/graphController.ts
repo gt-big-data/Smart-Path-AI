@@ -103,7 +103,7 @@ const updateConfidenceScore = async (
         lastAttempted: new Date(),
       },
     }],
-    { new: true }
+    { new: true, updatePipeline: true }
   );
 
   const progress = updated || await ConceptProgress.findOne(filter);

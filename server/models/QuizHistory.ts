@@ -78,9 +78,9 @@ QuizHistorySchema.index({ userID: 1, attemptId: 1 }, {
 });
 
 // Update the updatedAt field before saving
-QuizHistorySchema.pre('save', function(next) {
+// Mongoose 9: synchronous pre hooks no longer receive `next`; returning is enough.
+QuizHistorySchema.pre('save', function() {
   this.updatedAt = new Date();
-  next();
 });
 
 const QuizHistory = model<IQuizHistory>('QuizHistory', QuizHistorySchema);

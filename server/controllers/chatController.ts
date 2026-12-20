@@ -7,6 +7,7 @@ import PracticeExamAttempt from '../models/PracticeExamAttempt';
 import PracticeExamSample from '../models/PracticeExamSample';
 import { v4 as uuidv4 } from 'uuid';
 import mongoose from 'mongoose';
+import { sessionUserId } from '../utils/requireAuth';
 
 /**
  * Get current logged in user's ID
@@ -38,7 +39,6 @@ export const createNewChat = async (req: Request, res: Response) => {
   console.log("hit createchatend");
 
   try {
-    console.log("req", req.session);
     const userId = (req.session as any)?.passport?.user; // Access userId from passport
 
     console.log("userid1", userId);
@@ -183,6 +183,16 @@ export const markChatUsed = async (req: Request, res: Response) => {
 export const getUserChats = async (req: Request, res: Response) => {
   try {
     const userId = req.params.userId;
+    const sessionUser = sessionUserId(req);
+    if (!sessionUser) {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+    // Users may only read their own chats.
+    if (String(userId) !== sessionUser) {
+      res.status(403).json({ message: 'Forbidden' });
+      return;
+    }
     const user = await User.findById(userId);
     
     if (!user) {
@@ -203,8 +213,6 @@ export const getUserChats = async (req: Request, res: Response) => {
 export const getUserGraphIds = async (req: Request, res: Response): Promise<void> => {
   try {
     console.log('[getUserGraphIds] ===== ENDPOINT CALLED =====');
-    console.log('[getUserGraphIds] Session:', req.session);
-    console.log('[getUserGraphIds] Session passport:', (req.session as any)?.passport);
     
     // Use the exact same pattern as addMessageToChat which works
     const userId = (req.session as any)?.passport?.user;
