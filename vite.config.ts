@@ -7,6 +7,11 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
+  // The repo tracks compiled server/**/*.js next to the .ts sources. Under vitest, resolve .ts
+  // first so tests exercise the real source and not a stale compiled copy.
+  ...(process.env.VITEST
+    ? { resolve: { extensions: ['.ts', '.tsx', '.mts', '.mjs', '.js', '.jsx', '.json'] } }
+    : {}),
   test: {
     globals: true,
     environment: 'node',

@@ -119,7 +119,10 @@ NODE_ENV=production
 ```
 
 Use exact origins without paths or trailing slashes; add any other development
-port explicitly. Keep `GOOGLE_CALLBACK_URL` pointed at the GCP backend's
+port explicitly.
+The server also rejects state-changing requests (POST/PUT/PATCH/DELETE) whose `Origin`
+header is not in `CORS_ORIGINS`, `AUTH_ALLOWED_ORIGINS` or `CLIENT_URL` (CSRF protection), so
+every frontend origin that logs users in must appear in one of them or its requests get a 403. Keep `GOOGLE_CALLBACK_URL` pointed at the GCP backend's
 `/auth/google/callback` and registered in Google Cloud Console. No localhost Google
 callback is needed when both frontends use GCP. Set `VITE_API_BASE_URL` to that
 same GCP backend for both frontends, and retain the existing `SESSION_SECRET`

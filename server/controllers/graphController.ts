@@ -559,7 +559,7 @@ export const getUserProfile = async (req: Request, res: Response) => {
   }
 
   try {
-    const url = `/user/${userId}/profile`;
+    const url = `/user/${encodeURIComponent(String(userId))}/profile`;
     console.log(`Fetching user profile from AI server: ${url}`);
     const response = await pythonServiceClient.get(url, {
       params: { graph_id: String(graph_id) }
