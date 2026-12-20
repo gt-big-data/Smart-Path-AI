@@ -6,17 +6,19 @@ import User from '../models/User';
 import QuizHistory from '../models/QuizHistory';
 import { applyQuizResult, createQuizRun, ownedQuizRun, quizRunView, storeQuizResult, QuizRunError } from '../services/quizRuns';
 import { pythonServiceClient } from '../utils/axiosConfig';
+import { llmApiKey, llmBaseUrl, llmModel, chatTuning } from '../utils/llmConfig';
 import { calculateDecayedConfidence } from '../utils/confidenceDecay';
 
-// Initialize OpenAI with explicit API key
+// LLM client for answer grading. Provider/model are configurable (see utils/llmConfig.ts);
+// OPENAI_API_KEY / OPENAI_API_BASE_URL still work as before.
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || '',  // Provide empty string as fallback
-  baseURL: process.env.OPENAI_API_BASE_URL || 'https://api.openai.com/v1/',
+  apiKey: llmApiKey() || '',  // Provide empty string as fallback
+  baseURL: llmBaseUrl(),
 });
 
 // Verify API key is loaded
-if (!process.env.OPENAI_API_KEY) {
-  console.error('Warning: OPENAI_API_KEY is not set in environment variables');
+if (!llmApiKey()) {
+  console.error('Warning: LLM_API_KEY (or OPENAI_API_KEY) is not set in environment variables');
 }
 
 // Helper function to update confidence score
@@ -426,15 +428,14 @@ Provide feedback in this JSON format:
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
         ],
-        model: "gpt-6-luna",
-        reasoning_effort: "low",
-        max_completion_tokens: 2000,
+        model: llmModel(),
+        ...chatTuning('low', 2000),
         response_format: { type: "json_object" },
-      });
+      } as OpenAI.Chat.ChatCompletionCreateParamsNonStreaming);
 
       const responseContent = completion.choices[0]?.message?.content;
       if (!responseContent) {
-        throw new Error('No response from OpenAI');
+        throw new Error('No response from the LLM provider');
       }
 
       const cleaned = responseContent
