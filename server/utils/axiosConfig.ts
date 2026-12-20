@@ -5,6 +5,10 @@ import axios from 'axios';
 const PYTHON_SERVICE_URL =
   process.env.PYTHON_SERVICE_URL || 'https://smartpath-backend-361386464842.us-east1.run.app';
 const QUIZ_CLARIFY_SERVICE_TOKEN = process.env.QUIZ_CLARIFY_SERVICE_TOKEN;
+// Shared secret the AI server checks on every request when AI_SERVICE_TOKEN is set there.
+export const AI_SERVICE_TOKEN = process.env.AI_SERVICE_TOKEN;
+export const aiServiceAuthHeaders = (): Record<string, string> =>
+  (AI_SERVICE_TOKEN ? { 'X-Service-Token': AI_SERVICE_TOKEN } : {});
 
 export const pythonServiceClient = axios.create({
   baseURL: PYTHON_SERVICE_URL,
@@ -12,6 +16,7 @@ export const pythonServiceClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
     ...(QUIZ_CLARIFY_SERVICE_TOKEN ? { 'X-Quiz-Clarify-Token': QUIZ_CLARIFY_SERVICE_TOKEN } : {}),
+    ...aiServiceAuthHeaders(),
   },
 });
 

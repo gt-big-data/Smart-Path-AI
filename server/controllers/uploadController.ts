@@ -3,7 +3,7 @@ import axios from 'axios';
 import multer from 'multer';
 import FormData from 'form-data';
 import { randomUUID } from 'crypto';
-import { pythonServiceClient } from '../utils/axiosConfig';
+import { pythonServiceClient, aiServiceAuthHeaders } from '../utils/axiosConfig';
 
 // Configure multer for handling file uploads
 export const upload = multer({
@@ -51,7 +51,7 @@ const notifyPythonCancelIfNoActiveUploads = async () => {
   }
 
   try {
-    await axios.post(`${PYTHON_SERVICE_URL}/cancel-processing`, {}, { timeout: 3000 });
+    await axios.post(`${PYTHON_SERVICE_URL}/cancel-processing`, {}, { timeout: 3000, headers: aiServiceAuthHeaders() });
     console.log('[Cancel] AI server cancel endpoint called successfully');
   } catch {
     // AI server may not have a cancel endpoint — that's fine
