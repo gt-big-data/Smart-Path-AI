@@ -48,7 +48,7 @@
   "devDependencies": {
     "@eslint/js": "^9.9.1",
     "@tailwindcss/postcss": "^4.3.3",
-    "@types/bcrypt": "^5.0.2",
+    "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.17",
     "@types/express-session": "^1.18.1",
     "@types/node": "^26.6.4",
