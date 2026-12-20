@@ -20,6 +20,7 @@ import passport from 'passport';
 import cors from 'cors';
 import helmet from 'helmet';
 import { apiLimiter, authLimiter, expensiveLimiter } from './utils/rateLimits';
+import { createOriginCheck } from './utils/originCheck';
 import authRoutes from './auth/routes';
 import uploadRoutes from './routes/uploadRoutes';
 import graphRoutes from './routes/graphRoutes';
@@ -107,6 +108,10 @@ app.use('/auth/signup', authLimiter);
 app.use('/upload/process-pdf', expensiveLimiter);
 app.use('/api/generate-conversation-response', expensiveLimiter);
 app.use('/api/practice-exams', (req, res, next) => (req.method === 'POST' ? expensiveLimiter(req, res, next) : next()));
+
+// CSRF: reject state-changing requests from origins we don't recognise (the session cookie is
+// SameSite=None in production, so browsers attach it to cross-site form posts).
+app.use(createOriginCheck());
 
 // Session middleware (before passport middleware)
 app.use(session({

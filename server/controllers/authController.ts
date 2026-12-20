@@ -41,6 +41,11 @@ export const signup = async (req: Request, res: Response) => {
         const { email, password, name } = req.body;
         console.log('Received signup request:', { email, name, }); // Log incoming request
 
+        // Must be plain strings: an object here (e.g. {"$ne": null}) would become a query operator.
+        if (typeof email !== 'string' || typeof password !== 'string' || (name !== undefined && typeof name !== 'string')) {
+            return res.status(400).json({ message: 'Invalid signup details' });
+        }
+
         // Validate password
         const { isValid, error } = validatePassword(password);
         if (!isValid) {
@@ -99,6 +104,10 @@ export const signup = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
     try {
       const { email, password } = req.body;
+      // Plain strings only, so a request body cannot inject query operators.
+      if (typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ message: 'Invalid email or password' });
+      }
       const user = await User.findOne({ email }) as unknown as MongooseDocument<Types.ObjectId> & IUser;
   
       if (!user) {

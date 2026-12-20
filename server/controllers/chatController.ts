@@ -247,7 +247,7 @@ export const getUserGraphIds = async (req: Request, res: Response): Promise<void
         .filter(id => id && id.trim() !== '')
     )];
 
-    console.log(`[getUserGraphIds] Found ${graphIds.length} graph IDs for user ${userId}:`, graphIds);
+    console.log('[getUserGraphIds] Found', graphIds.length, 'graph IDs for user', String(userId), graphIds);
     res.status(200).json({ graphIds });
   } catch (error: any) {
     console.error('[getUserGraphIds] Error:', {

@@ -39,6 +39,10 @@ export const saveQuizHistory = async (req: Request, res: Response, next: NextFun
     if (!concept.conceptID || !concept.name) {
       return res.status(400).json({ message: 'Each concept must have conceptID and name' });
     }
+    // Plain string only: an object here would be used as a query operator below.
+    if (typeof concept.conceptID !== 'string') {
+      return res.status(400).json({ message: 'conceptID must be a string' });
+    }
   }
 
   // Validate questions structure
@@ -76,7 +80,7 @@ export const saveQuizHistory = async (req: Request, res: Response, next: NextFun
           { $set: { conceptName: String(concept.name).trim() } }
         );
       } catch (error) {
-        console.error(`[Quiz History] ❌ Error labeling progress for concept ${concept.conceptID}:`, error);
+        console.error('[Quiz History] ❌ Error labeling progress for concept', String(concept.conceptID), error);
       }
     }
 
