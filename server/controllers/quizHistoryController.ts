@@ -73,14 +73,16 @@ export const saveQuizHistory = async (req: Request, res: Response, next: NextFun
     
     // Confidence is applied by answer verification; history is archival only.
     for (const concept of concepts) {
-      if (!concept?.conceptID || !isRealConceptName(concept.name)) continue;
+      const conceptId: unknown = concept?.conceptID;
+      // Plain string only, so the request body cannot inject a query operator.
+      if (typeof conceptId !== 'string' || !conceptId || !isRealConceptName(concept.name)) continue;
       try {
         await ConceptProgress.updateOne(
-          { user: userId, chatId, conceptId: concept.conceptID },
+          { user: userId, chatId, conceptId },
           { $set: { conceptName: String(concept.name).trim() } }
         );
       } catch (error) {
-        console.error('[Quiz History] ❌ Error labeling progress for concept', String(concept.conceptID), error);
+        console.error('[Quiz History] ❌ Error labeling progress for concept', conceptId, error);
       }
     }
 
