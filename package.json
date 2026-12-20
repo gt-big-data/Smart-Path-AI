@@ -31,7 +31,7 @@
     "express-session": "^1.18.1",
     "flexlayout-react": "^0.11.1",
     "katex": "^0.19.0",
-    "lucide-react": "^0.344.0",
+    "lucide-react": "^1.94.0",
     "mathlive": "^0.111.1",
     "mongodb": "^7.10.1",
     "mongoose": "^9.13.6",
