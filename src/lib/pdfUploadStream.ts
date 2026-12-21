@@ -21,6 +21,11 @@ export async function readPdfProcessStream(
   response: Response,
   onProgress: (percent: number, message: string) => void,
 ): Promise<ProcessedPdfResponse> {
+  // Rejections (login, rate limit, origin) come back as plain JSON, not as an event stream.
+  if (response.status === 401) throw new Error('Your session has expired. Please log in again and retry the upload.');
+  if (response.status === 429) throw new Error('Too many uploads right now. Please wait a few minutes and try again.');
+  if (response.ok === false) throw new Error(`Upload failed (HTTP ${response.status}). Please try again.`);
+
   const reader = response.body?.getReader();
   if (!reader) throw new Error('Failed to read response stream');
 
